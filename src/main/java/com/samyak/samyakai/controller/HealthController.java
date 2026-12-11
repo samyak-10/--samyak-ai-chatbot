@@ -1,4 +1,3 @@
-
 package com.samyak.samyakai.controller;
 
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,4 +10,9 @@ public class HealthController {
     public String healthCheck() {
         return "Application is running";
     }
+// temporary endpoint ot check the : internal server error
+//    @GetMapping("/api/test-error")
+//    public String testError() {
+//        throw new RuntimeException("Simulated unexpected error");
+//    }
 }

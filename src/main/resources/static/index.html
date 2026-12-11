@@ -1,0 +1,101 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meet Samyak Kamble through an AI-powered conversational portfolio.">
+    <title>Samyak AI | Beyond Resume</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">S</div>
+            <div>
+                <h1>Samyak AI</h1>
+                <p>Beyond Resume</p>
+            </div>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            AI Assistant
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <section class="welcome-section">
+            <p class="welcome-label">DISCOVER THE PERSON BEHIND THE CV</p>
+            <h2>Hey there! 👋</h2>
+            <h3>I'm Samyak's AI representation.</h3>
+            <p>
+                Instead of just reading a resume, why not have a conversation?
+                Ask me about my journey, technical skills, projects, and career goals.
+            </p>
+        </section>
+
+        <section class="chat-container">
+
+            <div class="chat-header">
+                <div>
+                    <h3>Let's Talk</h3>
+                    <p>Ask me anything about Samyak.</p>
+                </div>
+                <button id="new-chat-button" class="new-chat-button">
+                    + New Chat
+                </button>
+            </div>
+
+            <div id="chat-messages" class="chat-messages" aria-live="polite">
+                <div class="message assistant-message">
+                    <div class="avatar">S</div>
+                    <div class="message-content">
+                        <div class="message-name">Samyak AI</div>
+                        <div class="message-bubble">
+                            Hello! I'm here to help you discover more about Samyak.
+                            What would you like to know?
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="typing-indicator" class="typing-indicator" hidden>
+                Samyak AI is thinking...
+            </div>
+
+            <form id="chat-form" class="chat-input-area">
+                <input
+                        type="text"
+                        id="message-input"
+                        placeholder="Ask me something..."
+                        maxlength="2000"
+                        autocomplete="off"
+                        required
+                >
+                <button type="submit" id="send-button">Send</button>
+            </form>
+
+            <p class="disclaimer">
+                Powered by AI. Responses represent Samyak based on available information.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>Designed & Developed by Samyak Kamble</p>
+    </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
+```
