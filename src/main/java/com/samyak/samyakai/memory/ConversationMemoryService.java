@@ -27,7 +27,7 @@ public class ConversationMemoryService {
 
         synchronized (conversation) {
 
-            conversation.updateLastActivity();
+            conversation.updateLastActivity(); //setter class in conversation
 
             List<Message> messages = conversation.getMessages();
 
@@ -77,7 +77,7 @@ public class ConversationMemoryService {
 
                 if (conversation.getLastActivity().isBefore(expiryTime)) {
 
-                    if (conversations.remove(conversationId, conversation)) {
+                    if (conversations.remove(conversationId, conversation)) {  //Was the conversation actually deleted
                         removedCount++;
                     }
                 }

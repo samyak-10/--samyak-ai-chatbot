@@ -41,12 +41,16 @@ function addMessage(message, sender) {
     );
 
     chatMessages.appendChild(messageElement);
-
     chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    return bubble;
 }
 
-// Send message to Spring Boot backend
+// Send message and receive the AI response as a stream
 async function sendMessage(message) {
+
+    let assistantBubble = null;
+    let receivedResponse = false;
 
     try {
 
@@ -65,27 +69,124 @@ async function sendMessage(message) {
             })
         });
 
-        const data = await response.json();
-
+        // Handle errors returned before streaming begins
         if (!response.ok) {
+
+            const data = await response.json();
+
             throw new Error(
                 data.message || "Unable to process your request."
             );
         }
 
-        // Save conversation ID returned by backend
-        conversationId = data.conversationId;
+        // Read the conversation ID from the response header
+        conversationId = response.headers.get("X-Conversation-Id");
 
-        addMessage(data.reply, "assistant");
+        if (!response.body) {
+            throw new Error("Your browser does not support response streaming.");
+        }
+
+        // Create one empty assistant message bubble
+        assistantBubble = addMessage("", "assistant");
+
+        // Read incoming bytes from the response
+        const reader = response.body.getReader();
+
+        // Convert incoming bytes into readable text
+        const decoder = new TextDecoder("utf-8");
+
+        // Temporarily store incomplete SSE events
+        let buffer = "";
+
+        // Process one complete SSE event
+        function processEvent(eventText) {
+
+            let eventName = "message";
+            const dataLines = [];
+
+            for (const line of eventText.split("\n")) {
+
+                if (line.startsWith("event:")) {
+                    eventName = line.substring(6).trim();
+                }
+
+                if (line.startsWith("data:")) {
+                    dataLines.push(line.substring(5).replace(/^ /, ""));
+                }
+            }
+
+            if (dataLines.length === 0) {
+                return;
+            }
+
+            const chunk = dataLines.join("\n");
+
+            // Handle an error event if the backend sends one
+            if (eventName === "error") {
+                throw new Error(chunk);
+            }
+
+            receivedResponse = true;
+
+            // Hide the typing indicator when the first chunk arrives
+            typingIndicator.hidden = true;
+
+            // Append the new chunk to the existing message
+            assistantBubble.textContent += chunk;
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Continuously read the response stream
+        while (true) {
+
+            const { value, done } = await reader.read();
+
+            if (done) {
+                break;
+            }
+
+            // Decode the incoming bytes
+            buffer += decoder.decode(value, { stream: true });
+
+            // SSE events are separated by a blank line
+            const events = buffer.split(/\r?\n\r?\n/);
+
+            // Keep the incomplete event for the next read
+            buffer = events.pop();
+
+            // Process all complete events
+            for (const eventText of events) {
+                processEvent(eventText);
+            }
+        }
+
+        // Process any remaining decoded text
+        buffer += decoder.decode();
+
+        if (buffer.trim()) {
+            processEvent(buffer);
+        }
+
+        if (!receivedResponse) {
+            throw new Error("The AI provider returned an empty response.");
+        }
 
     } catch (error) {
 
         console.error("Chat error:", error);
 
-        addMessage(
-            error.message || "Something went wrong. Please try again.",
-            "assistant"
-        );
+        const errorMessage =
+            error.message || "Something went wrong. Please try again.";
+
+        if (assistantBubble && receivedResponse) {
+
+            assistantBubble.textContent += "\n\n" + errorMessage;
+
+        } else {
+
+            addMessage(errorMessage, "assistant");
+        }
 
     } finally {
 
